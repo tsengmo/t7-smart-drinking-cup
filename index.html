@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T7 智慧秤重杯墊：飲水量自動紀錄</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 24px; }
+    .card { background: white; padding: 24px 28px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 520px; max-width: 94vw; }
+    h2 { margin: 0 0 4px 0; }
+    .sub { color: #888; font-size: 14px; }
+    .badge { padding: 12px; border-radius: 12px; font-size: 20px; font-weight: bold; margin: 16px 0; text-align: center; }
+    .waiting { background: #fff3cd; color: #856404; }
+    .normal { background: #d4edda; color: #155724; }
+    .demo { background: #dbeafe; color: #1e40af; }
+    .info { color: #444; font-size: 16px; line-height: 2.0; text-align: left; background: #f8f9fa; padding: 15px 18px; border-radius: 12px; }
+    .bar { background: #e2e8f0; border-radius: 8px; height: 18px; overflow: hidden; margin-top: 6px; }
+    .bar > div { background: #2b6cb0; height: 100%; width: 0%; }
+    .note { background: #fff8e1; border-left: 4px solid #d69e2e; padding: 10px 14px; margin: 14px 0; font-size: 14px; line-height: 1.7; }
+    .sim { background: #ebf4ff; border-left: 4px solid #2b6cb0; padding: 10px 14px; margin: 14px 0; font-size: 14px; line-height: 1.7; }
+    button { background: #2b6cb0; color: #fff; border: none; padding: 8px 14px; font-size: 14px; cursor: pointer; border-radius: 4px; margin: 4px 4px 4px 0; }
+    button:hover { background: #2c5282; }
+    button.warn { background: #c53030; }
+    #eventLog { font-family: monospace; font-size: 13px; max-height: 180px; overflow-y: auto; background: #1a202c; color: #a0aec0; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+    input { padding: 6px; font-size: 14px; width: 90px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>T7 智慧秤重杯墊</h2>
+    <p class="sub">飲水量自動紀錄｜裝置：cup01｜ESP32 + HX711 + OLED</p>
+    <div id="statusBox" class="badge waiting">連線中...</div>
+    <div class="info">
+      <div>當日累計飲水量：<strong id="drinkMl">--</strong> ml</div>
+      <div>今日目標：<input id="targetMl" type="number" value="1500" min="100" step="100"> ml
+        <div class="bar"><div id="progressBar"></div></div>
+        <span id="progressText">--</span>
+      </div>
+      <div>杯子在墊上／目前重量：<strong>--</strong>（韌體未上傳即時重量，僅上傳累計飲水量）</div>
+      <div>最後更新時間：<span id="lastTime">--</span></div>
+    </div>
+
+    <div class="note">
+      <strong>資料來源（以韌體 <code>T7/T7.ino</code> 為準）：</strong><br>
+      MQTT Topic：<code>t7/drink/cup01</code>，每 10 秒上傳一次，Payload：<code>{"ml": &lt;當日累計毫升&gt;}</code>。
+      杯子放回杯墊時比上次輕 5 g 以上，差值累加入飲水量（1 g 水 ≈ 1 ml）；重量 &gt; 50 g 視為杯子在墊上。<br>
+      <strong>注意：</strong>韌體預設 MQTT Broker 是區網 <code>192.168.0.100:1883</code>。要讓資料出現在本頁，須把 <code>T7.ino</code> 的 <code>MQTT_IP</code> 改為 <code>broker.emqx.io</code> 後重新上傳韌體，否則本頁只會顯示「等待感測器訊號」。
+      遠端歸零指令 Topic：<code>t7/cmd/cup01</code>，訊息 <code>reset</code>。
+    </div>
+
+    <div class="sim">
+      <strong>模擬演示（非真實感測資料）：</strong><br>
+      <button onclick="simDrink(100)">模擬喝水 100 ml</button>
+      <button onclick="simDrink(250)">模擬喝水 250 ml</button>
+      <button class="warn" onclick="sendReset()">發送歸零指令 reset</button>
+      <div>模擬只在本頁顯示，不會改變裝置上的累計值；收到真實 MQTT 訊息後自動切回真實資料。</div>
+    </div>
+
+    <h3>訊息紀錄</h3>
+    <div id="eventLog">（尚無訊息）</div>
+    <p style="font-size:12px; color:#999;">本系統只做飲水量紀錄，不做醫療判斷。加水、打翻、換杯等例外情形需另行處理。</p>
+  </div>
+
+  <script>
+    const TOPIC = "t7/drink/cup01";
+    const CMD_TOPIC = "t7/cmd/cup01";
+    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+    let lastMl = null;
+    let demoMode = false;
+
+    function log(msg, tag) {
+      const el = document.getElementById("eventLog");
+      if (el.innerText === "（尚無訊息）") el.innerText = "";
+      el.innerText = "[" + new Date().toLocaleTimeString() + "] [" + tag + "] " + msg + "\n" + el.innerText;
+    }
+    function render(ml) {
+      document.getElementById("drinkMl").innerText = ml;
+      const target = parseInt(document.getElementById("targetMl").value, 10) || 1500;
+      const pct = Math.min(100, Math.round(ml / target * 100));
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").innerText = "已達今日目標 " + pct + "%（" + ml + " / " + target + " ml）";
+      document.getElementById("lastTime").innerText = new Date().toLocaleTimeString();
+    }
+    function setStatus(text, cls) {
+      const box = document.getElementById("statusBox");
+      box.className = "badge " + cls;
+      box.innerText = text;
+    }
+
+    client.on("connect", () => {
+      client.subscribe(TOPIC);
+      setStatus("已連線，等待感測器訊號...", "waiting");
+      log("已連線至 wss://broker.emqx.io:8084/mqtt，訂閱 " + TOPIC, "系統");
+    });
+    client.on("message", (topic, message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        if (data.ml === undefined) { log("收到無法解析的訊息：" + message.toString(), "MQTT"); return; }
+        demoMode = false;
+        lastMl = data.ml;
+        render(data.ml);
+        setStatus(data.ml > 0 ? "飲水紀錄更新中" : "杯墊待機中", "normal");
+        log("t7/drink/cup01 " + message.toString(), "MQTT");
+      } catch (e) {
+        log("收到非 JSON 訊息：" + message.toString(), "MQTT");
+      }
+    });
+    client.on("error", () => setStatus("MQTT 連線失敗，請檢查網路", "waiting"));
+
+    function simDrink(ml) {
+      const base = lastMl === null ? 0 : lastMl;
+      const val = base + ml;
+      demoMode = true;
+      render(val);
+      setStatus("模擬演示中（非真實資料）", "demo");
+      log("模擬喝水 +" + ml + " ml，顯示累計 " + val + " ml", "模擬");
+    }
+    function sendReset() {
+      if (!confirm("確定要發送 reset 歸零指令到 " + CMD_TOPIC + " 嗎？裝置上的當日累計飲水量將歸零。")) return;
+      client.publish(CMD_TOPIC, "reset");
+      log("已發送 reset 到 " + CMD_TOPIC, "指令");
+    }
+    document.getElementById("targetMl").addEventListener("change", () => { if (lastMl !== null) render(lastMl); });
+  </script>
+</body>
+</html>
