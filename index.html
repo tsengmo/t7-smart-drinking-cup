@@ -74,26 +74,43 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 .app-main button{width:100%;margin-bottom:8px}
 }
 </style>
+<style id="inner-icons">
+/* ---- 儀表板內部圖示（inline SVG，離線可用，僅外觀） ---- */
+.ii{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft,#eef2ff);color:var(--accent,#334155);margin-right:9px;vertical-align:-9px}
+.ii svg{width:19px;height:19px;display:block}
+.app-main h1 .ii,.app-main h2 .ii{width:34px;height:34px;border-radius:10px;vertical-align:-10px}
+.app-main h1 .ii svg,.app-main h2 .ii svg{width:21px;height:21px}
+.app-main h3 .ii{width:28px;height:28px;vertical-align:-8px}
+.app-main button .ii{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff;margin-right:7px;vertical-align:-7px}
+.app-main button .ii svg{width:16px;height:16px}
+.app-main label .ii{width:24px;height:24px;border-radius:7px;margin-right:6px;vertical-align:-7px}
+.app-main label .ii svg{width:15px;height:15px}
+.app-main .stat .ii,.app-main .count .ii{width:32px;height:32px;margin:0 0 6px}
+.app-main .info .ii,.app-main .note .ii{width:26px;height:26px;vertical-align:-8px}
+.app-main .info>div{margin:2px 0}
+.app-main .sub .ii{width:26px;height:26px}
+@media (max-width:640px){.ii{width:27px;height:27px}.app-main h1 .ii,.app-main h2 .ii{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 14h22l-2.5 20a4 4 0 0 1-4 3.5h-9A4 4 0 0 1 15.5 34z"/><path d="M35 17h3a5 5 0 0 1 0 10h-3.5"/><path d="M18 8c0-2 2-2 2-4M25 8c0-2 2-2 2-4"/></svg></div><div class="app-titles"><div class="app-name">T7 智慧秤重杯墊：飲水量自動紀錄</div><div class="app-sub">115 智慧雨林人才培育計畫 · T7</div></div><span class="app-badge">MQTT 即時儀表板</span></header>
 <main class="app-main">
   <div class="card">
-    <h2>T7 智慧秤重杯墊</h2>
-    <p class="sub">飲水量自動紀錄｜裝置：cup01｜ESP32 + HX711 + OLED</p>
+    <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4M9 14c1.5 1 4.5 1 6 0"/></svg></span>T7 智慧秤重杯墊</h2>
+    <p class="sub"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4M9 14c1.5 1 4.5 1 6 0"/></svg></span>飲水量自動紀錄｜裝置：cup01｜ESP32 + HX711 + OLED</p>
     <div id="statusBox" class="badge waiting">連線中...</div>
     <div class="info">
-      <div>當日累計飲水量：<strong id="drinkMl">--</strong> ml</div>
-      <div>今日目標：<input id="targetMl" type="number" value="1500" min="100" step="100"> ml
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4M9 14c1.5 1 4.5 1 6 0"/></svg></span>當日累計飲水量：<strong id="drinkMl">--</strong> ml</div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>今日目標：<input id="targetMl" type="number" value="1500" min="100" step="100"> ml
         <div class="bar"><div id="progressBar"></div></div>
         <span id="progressText">--</span>
       </div>
-      <div>杯子在墊上／目前重量：<strong>--</strong>（韌體未上傳即時重量，僅上傳累計飲水量）</div>
-      <div>最後更新時間：<span id="lastTime">--</span></div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4M9 14c1.5 1 4.5 1 6 0"/></svg></span>杯子在墊上／目前重量：<strong>--</strong>（韌體未上傳即時重量，僅上傳累計飲水量）</div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>最後更新時間：<span id="lastTime">--</span></div>
     </div>
 
     <div class="note">
-      <strong>資料來源（以韌體 <code>T7/T7.ino</code> 為準）：</strong><br>
+      <span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><strong>資料來源（以韌體 <code>T7/T7.ino</code> 為準）：</strong><br>
       MQTT Topic：<code>t7/drink/cup01</code>，每 10 秒上傳一次，Payload：<code>{"ml": &lt;當日累計毫升&gt;}</code>。
       杯子放回杯墊時比上次輕 5 g 以上，差值累加入飲水量（1 g 水 ≈ 1 ml）；重量 &gt; 50 g 視為杯子在墊上。<br>
       <strong>注意：</strong>韌體預設 MQTT Broker 是區網 <code>192.168.0.100:1883</code>。要讓資料出現在本頁，須把 <code>T7.ino</code> 的 <code>MQTT_IP</code> 改為 <code>broker.emqx.io</code> 後重新上傳韌體，否則本頁只會顯示「等待感測器訊號」。
@@ -101,14 +118,14 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
     </div>
 
     <div class="sim">
-      <strong>模擬演示（非真實感測資料）：</strong><br>
-      <button onclick="simDrink(100)">模擬喝水 100 ml</button>
-      <button onclick="simDrink(250)">模擬喝水 250 ml</button>
-      <button class="warn" onclick="sendReset()">發送歸零指令 reset</button>
+      <span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="2"/><path d="M7.5 8.5a6.5 6.5 0 0 1 9 0M4.8 5.8a10.5 10.5 0 0 1 14.4 0M12 15v6M8 21h8"/></svg></span><strong>模擬演示（非真實感測資料）：</strong><br>
+      <button onclick="simDrink(100)"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4M9 14c1.5 1 4.5 1 6 0"/></svg></span>模擬喝水 100 ml</button>
+      <button onclick="simDrink(250)"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4M9 14c1.5 1 4.5 1 6 0"/></svg></span>模擬喝水 250 ml</button>
+      <button class="warn" onclick="sendReset()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></span>發送歸零指令 reset</button>
       <div>模擬只在本頁顯示，不會改變裝置上的累計值；收到真實 MQTT 訊息後自動切回真實資料。</div>
     </div>
 
-    <h3>訊息紀錄</h3>
+    <h3><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>訊息紀錄</h3>
     <div id="eventLog">（尚無訊息）</div>
     <p style="font-size:12px; color:#999;">本系統只做飲水量紀錄，不做醫療判斷。加水、打翻、換杯等例外情形需另行處理。</p>
   </div>
