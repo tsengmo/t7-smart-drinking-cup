@@ -118,6 +118,14 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
   .app-main .badge{font-size:22px}
 }
 </style>
+<style>/* desktop-v2: table/section cards span full width */
+@media (min-width:1024px){
+  .app-main>.card:has(table),.app-main>.panel:has(table),
+  .app-main>h2+.card,.app-main>h2+.panel{grid-column:1/-1}
+  .app-main:has(>.card table)>.card,.app-main:has(>.panel table)>.panel{grid-column:1/-1}
+}
+.app-main .card:has(table),.app-main .panel:has(table){overflow-x:auto}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 14h22l-2.5 20a4 4 0 0 1-4 3.5h-9A4 4 0 0 1 15.5 34z"/><path d="M35 17h3a5 5 0 0 1 0 10h-3.5"/><path d="M18 8c0-2 2-2 2-4M25 8c0-2 2-2 2-4"/></svg></div><div class="app-titles"><div class="app-name">T7 智慧秤重杯墊：飲水量自動紀錄</div><div class="app-sub">115 智慧雨林人才培育計畫 · T7</div></div><span class="app-badge">MQTT 即時儀表板</span></header>
