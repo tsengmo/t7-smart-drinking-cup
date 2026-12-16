@@ -88,8 +88,8 @@
 開啟 `T7/T7.ino`，修改檔案上方「必改設定」區：
 
 ```cpp
-const char* WIFI_SSID = "WiFi名稱";      // 改成你的 Wi-Fi 名稱
-const char* WIFI_PASS = "***";           // 改成你的 Wi-Fi 密碼
+const char* WIFI_SSID = "YOUR_WIFI_SSID";      // 改成你的 Wi-Fi 名稱
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";           // 改成你的 Wi-Fi 密碼
 const char* MQTT_IP   = "192.168.0.100"; // 改成你的 MQTT 伺服器 IP
 const char* DEVICE_ID = "cup01";         // 杯墊編號＝長輩代號
 ```
@@ -97,7 +97,7 @@ const char* DEVICE_ID = "cup01";         // 杯墊編號＝長輩代號
 > ⚠️ 注意事項：
 >
 > - ESP32 **只支援 2.4 GHz Wi-Fi**，不支援 5 GHz。Wi-Fi 連不上時，請先確認連到 2.4 GHz 網路，且 SSID 與密碼正確。
-> - `WIFI_SSID`、`WIFI_PASS`、`MQTT_IP` 請填入真實值；**切勿將含有真實密碼的程式碼上傳到公開儲存庫**。本目錄內的檔案目前僅含佔位符（`"WiFi名稱"`、`"***"`、`192.168.0.100`），無真實密碼。
+> - `WIFI_SSID`、`WIFI_PASS`、`MQTT_IP` 請填入真實值；**切勿將含有真實密碼的程式碼上傳到公開儲存庫**。本目錄內的檔案目前僅含佔位符（`"YOUR_WIFI_SSID"`、`"YOUR_WIFI_PASSWORD"`、`192.168.0.100`），無真實密碼。
 > - 每位長輩使用不同的 `DEVICE_ID`（如 `cup01`、`cup02`），以區分各杯墊的上傳資料。
 
 ### 4. 上傳並測試
