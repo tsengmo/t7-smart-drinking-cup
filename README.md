@@ -142,3 +142,7 @@ const char* DEVICE_ID = "cup01";         // 杯墊編號＝長輩代號
 - **函式庫**：HX711、Adafruit SSD1306、Adafruit GFX Library、PubSubClient、WiFiManager（tzapu）
 - **連線**：Wi-Fi 2.4 GHz、MQTT（預設 Port 1883，Broker 如 EMQX）
 - **資料格式**：MQTT Topic `t7/drink/<DEVICE_ID>`，JSON Payload `{"ml":<當日累計毫升>}`；指令 Topic `t7/cmd/<DEVICE_ID>`，訊息 `reset`
+
+## 展示與下載
+
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/t7-smart-drinking-cup/releases/latest
